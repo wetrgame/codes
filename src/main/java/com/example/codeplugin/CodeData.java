@@ -8,7 +8,7 @@ public class CodeData {
     private final List<Reward> rewards = new ArrayList<>();
     private ItemStack[] kitInventory;
     private boolean used = false;
-    private String owner; // ник владельца (null = общий код)
+    private String owner;
 
     public CodeData(String code) {
         this.code = code;
