@@ -7,6 +7,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class CodePlugin extends JavaPlugin {
     private Economy economy;
     private CodeManager codeManager;
+    private CodeEditMenu editMenu;
 
     @Override
     public void onEnable() {
@@ -17,7 +18,8 @@ public class CodePlugin extends JavaPlugin {
         }
 
         codeManager = new CodeManager(this);
-        getCommand("code").setExecutor(new CodeCommand(this, codeManager));
+        editMenu = new CodeEditMenu(this, codeManager);
+        getCommand("code").setExecutor(new CodeCommand(this, codeManager, editMenu));
         getLogger().info("CodePlugin включён");
     }
 
