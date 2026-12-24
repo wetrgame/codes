@@ -29,7 +29,7 @@ public class CodeCommand implements CommandExecutor {
                 return true;
             }
             if (args.length < 3) {
-                sender.sendMessage("§eИспользование: /code add <really|eco|cases> <код> ...");
+                sender.sendMessage("§eИспользование: /code add <really|eco|cases|donate> <код> ...");
                 return true;
             }
             String type = args[1].toLowerCase();
@@ -69,6 +69,16 @@ public class CodeCommand implements CommandExecutor {
                     manager.addReward(code, new CodeData.Reward(
                             CodeData.Reward.Type.CASE, args[3], Integer.parseInt(args[4])));
                     sender.sendMessage("§aДобавлена награда кейсами: " + args[3] + " x" + args[4]);
+                    break;
+
+                case "donate":
+                    if (args.length < 4) {
+                        sender.sendMessage("§eИспользование: /code add donate <код> <название доната>");
+                        return true;
+                    }
+                    manager.addReward(code, new CodeData.Reward(
+                            CodeData.Reward.Type.DONATE, args[3], 1));
+                    sender.sendMessage("§aДобавлена награда донатом: " + args[3]);
                     break;
 
                 default:
