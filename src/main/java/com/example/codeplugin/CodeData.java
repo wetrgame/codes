@@ -8,6 +8,7 @@ public class CodeData {
     private final List<Reward> rewards = new ArrayList<>();
     private ItemStack[] kitInventory;
     private boolean used = false;
+    private String owner; // ник владельца (null = общий код)
 
     public CodeData(String code) {
         this.code = code;
@@ -19,6 +20,8 @@ public class CodeData {
     public void setKitInventory(ItemStack[] inv) { this.kitInventory = inv; }
     public boolean isUsed() { return used; }
     public void setUsed(boolean used) { this.used = used; }
+    public String getOwner() { return owner; }
+    public void setOwner(String owner) { this.owner = owner; }
 
     public static class Reward {
         public enum Type { MONEY, ECO, CASE, DONATE }
