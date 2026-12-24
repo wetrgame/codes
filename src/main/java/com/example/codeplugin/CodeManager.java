@@ -32,8 +32,10 @@ public class CodeManager {
 
         for (String key : config.getKeys(false)) {
             CodeData data = new CodeData(key);
-            data.setUsed(config.getBoolean(key + ".used", false));
             data.setOwner(config.getString(key + ".owner", null));
+
+            List<String> usedList = config.getStringList(key + ".usedBy");
+            for (String name : usedList) data.markUsed(name);
 
             List<Map<?, ?>> rewardList = config.getMapList(key + ".rewards");
             for (Map<?, ?> map : rewardList) {
@@ -47,9 +49,7 @@ public class CodeManager {
 
             if (config.contains(key + ".kit")) {
                 List<ItemStack> items = (List<ItemStack>) config.getList(key + ".kit");
-                if (items != null) {
-                    data.setKitInventory(items.toArray(new ItemStack[0]));
-                }
+                if (items != null) data.setKitInventory(items.toArray(new ItemStack[0]));
             }
 
             codes.put(key.toLowerCase(), data);
@@ -60,8 +60,8 @@ public class CodeManager {
         for (Map.Entry<String, CodeData> entry : codes.entrySet()) {
             String key = entry.getKey();
             CodeData data = entry.getValue();
-            config.set(key + ".used", data.isUsed());
             config.set(key + ".owner", data.getOwner());
+            config.set(key + ".usedBy", new ArrayList<>(data.getUsedBy()));
 
             List<Map<String, Object>> rewardList = new ArrayList<>();
             for (CodeData.Reward r : data.getRewards()) {
@@ -110,18 +110,11 @@ public class CodeManager {
         }
     }
 
-    public void resetUsed(String code) {
-        CodeData data = getCode(code);
-        if (data != null) {
-            data.setUsed(false);
-            save();
-        }
-    }
-
     public boolean redeem(String code, Player player) {
         CodeData data = getCode(code);
-        if (data == null || data.isUsed()) return false;
+        if (data == null) return false;
         if (data.getOwner() != null && !data.getOwner().equalsIgnoreCase(player.getName())) return false;
+        if (data.hasUsed(player.getName())) return false;
 
         for (CodeData.Reward r : data.getRewards()) {
             switch (r.type) {
@@ -151,7 +144,7 @@ public class CodeManager {
             }
         }
 
-        data.setUsed(true);
+        data.markUsed(player.getName());
         save();
         return true;
     }
