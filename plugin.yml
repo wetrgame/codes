@@ -1,0 +1,9 @@
+name: CodePlugin
+version: 1.0
+main: com.example.codeplugin.CodePlugin
+api-version: '1.21'
+depend: [Vault]
+commands:
+  code:
+    description: 兑换码系统
+    usage: /code <code|add|setinv|remove|create|edit>
