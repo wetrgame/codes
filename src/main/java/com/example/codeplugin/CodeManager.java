@@ -33,6 +33,7 @@ public class CodeManager {
         for (String key : config.getKeys(false)) {
             CodeData data = new CodeData(key);
             data.setUsed(config.getBoolean(key + ".used", false));
+            data.setOwner(config.getString(key + ".owner", null));
 
             List<Map<?, ?>> rewardList = config.getMapList(key + ".rewards");
             for (Map<?, ?> map : rewardList) {
@@ -60,6 +61,7 @@ public class CodeManager {
             String key = entry.getKey();
             CodeData data = entry.getValue();
             config.set(key + ".used", data.isUsed());
+            config.set(key + ".owner", data.getOwner());
 
             List<Map<String, Object>> rewardList = new ArrayList<>();
             for (CodeData.Reward r : data.getRewards()) {
@@ -116,6 +118,11 @@ public class CodeManager {
     public boolean redeem(String code, Player player) {
         CodeData data = getCode(code);
         if (data == null || data.isUsed()) return false;
+
+        // Проверка владельца
+        if (data.getOwner() != null && !data.getOwner().equalsIgnoreCase(player.getName())) {
+            return false;
+        }
 
         for (CodeData.Reward r : data.getRewards()) {
             switch (r.type) {
