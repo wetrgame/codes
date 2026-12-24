@@ -36,9 +36,10 @@ public class CodeManager {
 
             List<Map<?, ?>> rewardList = config.getMapList(key + ".rewards");
             for (Map<?, ?> map : rewardList) {
-                String type = (String) map.get("type");
-                String value = (String) map.get("value");
-                int amount = (int) map.getOrDefault("amount", 1);
+                String type = String.valueOf(map.get("type"));
+                String value = String.valueOf(map.get("value"));
+                Object amountObj = map.get("amount");
+                int amount = (amountObj instanceof Number) ? ((Number) amountObj).intValue() : 1;
                 data.getRewards().add(new CodeData.Reward(
                         CodeData.Reward.Type.valueOf(type), value, amount));
             }
