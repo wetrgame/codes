@@ -26,21 +26,12 @@ public class CodeCommand implements CommandExecutor {
         String sub = args[0].toLowerCase();
 
         if (sub.equals("add")) {
-            if (!sender.hasPermission("code.admin")) {
-                sender.sendMessage("§cНет прав");
-                return true;
-            }
-            if (args.length < 3) {
-                sender.sendMessage("§eИспользование: /code add <really|eco|cases|donate> <код> ...");
-                return true;
-            }
+            if (!sender.hasPermission("code.admin")) { sender.sendMessage("§cНет прав"); return true; }
+            if (args.length < 3) { sender.sendMessage("§eИспользование: /code add <really|eco|cases|donate> <код> ..."); return true; }
             String type = args[1].toLowerCase();
             String code = args[2];
 
-            if (!manager.exists(code)) {
-                sender.sendMessage("§cКод не существует, сначала /code create " + code);
-                return true;
-            }
+            if (!manager.exists(code)) { sender.sendMessage("§cКод не существует, сначала /code create " + code); return true; }
 
             switch (type) {
                 case "really":
@@ -106,18 +97,17 @@ public class CodeCommand implements CommandExecutor {
             return true;
         }
 
-        // /code reload <код>
         if (sub.equals("reload")) {
             if (!sender.hasPermission("code.admin")) { sender.sendMessage("§cНет прав"); return true; }
             if (args.length < 2) { sender.sendMessage("§eИспользование: /code reload <код>"); return true; }
-            String code = args[1];
-            if (!manager.exists(code)) { sender.sendMessage("§cКод не существует"); return true; }
-            manager.resetUsed(code);
-            sender.sendMessage("§aПерезарядка кода " + code + " сброшена");
+            CodeData data = manager.getCode(args[1]);
+            if (data == null) { sender.sendMessage("§cКод не существует"); return true; }
+            data.resetAll();
+            manager.save();
+            sender.sendMessage("§aСписок использовавших код " + args[1] + " очищен");
             return true;
         }
 
-        // /code edit <код> — открывает меню
         if (sub.equals("edit")) {
             if (!sender.hasPermission("code.admin")) { sender.sendMessage("§cНет прав"); return true; }
             if (!(sender instanceof Player)) { sender.sendMessage("§cТолько игрок может открыть меню"); return true; }
@@ -134,7 +124,7 @@ public class CodeCommand implements CommandExecutor {
 
         CodeData data = manager.getCode(code);
         if (data == null) { player.sendMessage("§cНеверный код"); return true; }
-        if (data.isUsed()) { player.sendMessage("§cЭтот код уже использован"); return true; }
+        if (data.hasUsed(player.getName())) { player.sendMessage("§cВы уже использовали этот код"); return true; }
         if (data.getOwner() != null && !data.getOwner().equalsIgnoreCase(player.getName())) {
             player.sendMessage("§cЭтот код принадлежит другому игроку");
             return true;
