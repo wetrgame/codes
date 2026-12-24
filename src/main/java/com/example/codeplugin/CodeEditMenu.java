@@ -18,7 +18,6 @@ public class CodeEditMenu implements Listener {
     private final CodePlugin plugin;
     private final CodeManager manager;
 
-    // Хранилище: кто сейчас вводит значение
     private final Map<UUID, PendingInput> pendingInputs = new HashMap<>();
 
     public CodeEditMenu(CodePlugin plugin, CodeManager manager) {
@@ -44,7 +43,6 @@ public class CodeEditMenu implements Listener {
 
     private enum Action { MONEY, ECO, DONATE, CASE_NAME, CASE_AMOUNT, OWNER }
 
-    // Открыть меню
     public void open(Player player, String code) {
         CodeData data = manager.getCode(code);
         if (data == null) {
@@ -55,22 +53,18 @@ public class CodeEditMenu implements Listener {
         Inventory inv = Bukkit.createInventory(new MenuHolder(code), 45,
                 "§8Редактирование кода: §e" + code);
 
-        // Заголовок — информация о коде
         inv.setItem(4, makeItem(Material.PAPER,
                 "§eКод: §f" + data.getCode(),
                 "§7Владелец: §f" + (data.getOwner() == null ? "общий" : data.getOwner()),
-                "§7Использован: §f" + (data.isUsed() ? "да" : "нет"),
+                "§7Использовали: §f" + data.getUsedBy().size(),
                 "§7Наград: §f" + data.getRewards().size()));
 
-        // Слоты для отображения существующих наград
         List<CodeData.Reward> rewards = data.getRewards();
         int slot = 9;
         for (int i = 0; i < rewards.size() && slot < 36; i++, slot++) {
-            CodeData.Reward r = rewards.get(i);
-            inv.setItem(slot, makeRewardItem(r, i));
+            inv.setItem(slot, makeRewardItem(rewards.get(i), i));
         }
 
-        // Кнопки действий
         inv.setItem(36, makeItem(Material.EMERALD, "§aДобавить рубли",
                 "§7Нажмите, чтобы ввести сумму"));
         inv.setItem(37, makeItem(Material.GOLD_INGOT, "§aДобавить монеты",
@@ -80,7 +74,7 @@ public class CodeEditMenu implements Listener {
         inv.setItem(39, makeItem(Material.CHEST, "§aДобавить кейс",
                 "§7Нажмите, чтобы ввести название кейса"));
         inv.setItem(40, makeItem(Material.ARROW, "§eСбросить перезарядку",
-                "§7Код снова можно активировать"));
+                "§7Очистить список использовавших"));
         inv.setItem(41, makeItem(Material.CHEST_MINECART, "§bСохранить инвентарь как кит",
                 "§7Текущий инвентарь станет наградой"));
         inv.setItem(42, makeItem(Material.NAME_TAG, "§eСменить владельца",
@@ -146,39 +140,32 @@ public class CodeEditMenu implements Listener {
         if (clicked == null || clicked.getType() == Material.AIR) return;
         int slot = event.getRawSlot();
 
-        // Клик по существующей награде (слоты 9..35)
         if (slot >= 9 && slot < 36) {
             int index = slot - 9;
             if (index >= data.getRewards().size()) return;
             CodeData.Reward reward = data.getRewards().get(index);
 
             if (event.isRightClick()) {
-                // Удалить награду
                 data.getRewards().remove(index);
                 manager.save();
                 player.sendMessage("§aНаграда удалена");
                 open(player, code);
             } else if (event.isLeftClick()) {
-                // Изменить значение
                 switch (reward.type) {
                     case MONEY:
-                        pendingInputs.put(player.getUniqueId(),
-                                new PendingInput(code, Action.MONEY));
+                        pendingInputs.put(player.getUniqueId(), new PendingInput(code, Action.MONEY));
                         player.sendMessage("§eВведите новую сумму рублей в чат (или 'cancel'):");
                         break;
                     case ECO:
-                        pendingInputs.put(player.getUniqueId(),
-                                new PendingInput(code, Action.ECO));
+                        pendingInputs.put(player.getUniqueId(), new PendingInput(code, Action.ECO));
                         player.sendMessage("§eВведите новое количество монет в чат (или 'cancel'):");
                         break;
                     case DONATE:
-                        pendingInputs.put(player.getUniqueId(),
-                                new PendingInput(code, Action.DONATE));
+                        pendingInputs.put(player.getUniqueId(), new PendingInput(code, Action.DONATE));
                         player.sendMessage("§eВведите новое название доната в чат (или 'cancel'):");
                         break;
                     case CASE:
-                        pendingInputs.put(player.getUniqueId(),
-                                new PendingInput(code, Action.CASE_NAME));
+                        pendingInputs.put(player.getUniqueId(), new PendingInput(code, Action.CASE_NAME));
                         player.sendMessage("§eВведите новое название кейса в чат (или 'cancel'):");
                         break;
                 }
@@ -187,7 +174,6 @@ public class CodeEditMenu implements Listener {
             return;
         }
 
-        // Кнопки действий
         switch (slot) {
             case 36:
                 pendingInputs.put(player.getUniqueId(), new PendingInput(code, Action.MONEY));
@@ -210,8 +196,9 @@ public class CodeEditMenu implements Listener {
                 player.closeInventory();
                 break;
             case 40:
-                manager.resetUsed(code);
-                player.sendMessage("§aПерезарядка кода сброшена");
+                data.resetAll();
+                manager.save();
+                player.sendMessage("§aСписок использовавших очищен");
                 open(player, code);
                 break;
             case 41:
@@ -255,7 +242,6 @@ public class CodeEditMenu implements Listener {
             return;
         }
 
-        // Ищем существующую награду того же типа (для изменения)
         CodeData.Reward existing = null;
         if (input.action != Action.OWNER && input.action != Action.CASE_AMOUNT) {
             for (CodeData.Reward r : data.getRewards()) {
@@ -271,68 +257,42 @@ public class CodeEditMenu implements Listener {
 
         switch (input.action) {
             case MONEY:
-                try { Double.parseDouble(message); } catch (NumberFormatException e) {
-                    player.sendMessage("§cВведите число");
-                    return;
-                }
-                if (existing != null) {
-                    existing.value = message;
-                } else {
-                    data.getRewards().add(new CodeData.Reward(
-                            CodeData.Reward.Type.MONEY, message, 1));
-                }
+                try { Double.parseDouble(message); } catch (NumberFormatException e) { player.sendMessage("§cВведите число"); return; }
+                if (existing != null) existing.value = message;
+                else data.getRewards().add(new CodeData.Reward(CodeData.Reward.Type.MONEY, message, 1));
                 player.sendMessage("§aРубли обновлены: " + message);
                 break;
 
             case ECO:
-                try { Integer.parseInt(message); } catch (NumberFormatException e) {
-                    player.sendMessage("§cВведите целое число");
-                    return;
-                }
-                if (existing != null) {
-                    existing.value = message;
-                } else {
-                    data.getRewards().add(new CodeData.Reward(
-                            CodeData.Reward.Type.ECO, message, 1));
-                }
+                try { Integer.parseInt(message); } catch (NumberFormatException e) { player.sendMessage("§cВведите целое число"); return; }
+                if (existing != null) existing.value = message;
+                else data.getRewards().add(new CodeData.Reward(CodeData.Reward.Type.ECO, message, 1));
                 player.sendMessage("§aМонеты обновлены: " + message);
                 break;
 
             case DONATE:
-                if (existing != null) {
-                    existing.value = message;
-                } else {
-                    data.getRewards().add(new CodeData.Reward(
-                            CodeData.Reward.Type.DONATE, message, 1));
-                }
+                if (existing != null) existing.value = message;
+                else data.getRewards().add(new CodeData.Reward(CodeData.Reward.Type.DONATE, message, 1));
                 player.sendMessage("§aДонат обновлён: " + message);
                 break;
 
             case CASE_NAME:
                 if (existing != null) {
                     existing.value = message;
-                    pendingInputs.put(player.getUniqueId(),
-                            new PendingInput(input.code, Action.CASE_AMOUNT));
+                    pendingInputs.put(player.getUniqueId(), new PendingInput(input.code, Action.CASE_AMOUNT));
                     player.sendMessage("§eТеперь введите количество кейсов (или 'cancel'):");
                     return;
                 } else {
-                    data.getRewards().add(new CodeData.Reward(
-                            CodeData.Reward.Type.CASE, message, 1));
+                    data.getRewards().add(new CodeData.Reward(CodeData.Reward.Type.CASE, message, 1));
                     player.sendMessage("§aКейс добавлен: " + message + " x1");
                 }
                 break;
 
             case CASE_AMOUNT:
                 int amount;
-                try { amount = Integer.parseInt(message); } catch (NumberFormatException e) {
-                    player.sendMessage("§cВведите целое число");
-                    return;
-                }
+                try { amount = Integer.parseInt(message); } catch (NumberFormatException e) { player.sendMessage("§cВведите целое число"); return; }
                 for (CodeData.Reward r : data.getRewards()) {
-                    if (r.type == CodeData.Reward.Type.CASE) {
-                        r.amount = amount;
-                        break;
-                    }
+                    if (r.type == CodeData.Reward.Type.CASE) { r.amount = amount; break; }
                 }
                 player.sendMessage("§aКоличество кейсов: " + amount);
                 break;
