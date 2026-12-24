@@ -132,6 +132,10 @@ public class CodeManager {
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
                             "case give " + player.getName() + " " + r.value + " " + r.amount);
                     break;
+                case DONATE:
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                            "lp user " + player.getName() + " parent add " + r.value);
+                    break;
             }
         }
 
