@@ -21,7 +21,7 @@ public class CodeData {
     public void setUsed(boolean used) { this.used = used; }
 
     public static class Reward {
-        public enum Type { MONEY, ECO, CASE }
+        public enum Type { MONEY, ECO, CASE, DONATE }
         public Type type;
         public String value;
         public int amount;
