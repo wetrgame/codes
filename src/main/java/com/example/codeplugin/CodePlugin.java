@@ -18,7 +18,7 @@ public class CodePlugin extends JavaPlugin {
 
         codeManager = new CodeManager(this);
         getCommand("code").setExecutor(new CodeCommand(this, codeManager));
-        getLogger().info("CodePlugin enabled");
+        getLogger().info("CodePlugin включён");
     }
 
     @Override
