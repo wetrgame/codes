@@ -80,13 +80,8 @@ public class CodeManager {
         try { config.save(file); } catch (IOException e) { e.printStackTrace(); }
     }
 
-    public CodeData getCode(String code) {
-        return codes.get(code.toLowerCase());
-    }
-
-    public boolean exists(String code) {
-        return codes.containsKey(code.toLowerCase());
-    }
+    public CodeData getCode(String code) { return codes.get(code.toLowerCase()); }
+    public boolean exists(String code) { return codes.containsKey(code.toLowerCase()); }
 
     public void createCode(String code) {
         codes.put(code.toLowerCase(), new CodeData(code));
@@ -115,14 +110,18 @@ public class CodeManager {
         }
     }
 
+    public void resetUsed(String code) {
+        CodeData data = getCode(code);
+        if (data != null) {
+            data.setUsed(false);
+            save();
+        }
+    }
+
     public boolean redeem(String code, Player player) {
         CodeData data = getCode(code);
         if (data == null || data.isUsed()) return false;
-
-        // Проверка владельца
-        if (data.getOwner() != null && !data.getOwner().equalsIgnoreCase(player.getName())) {
-            return false;
-        }
+        if (data.getOwner() != null && !data.getOwner().equalsIgnoreCase(player.getName())) return false;
 
         for (CodeData.Reward r : data.getRewards()) {
             switch (r.type) {
@@ -148,9 +147,7 @@ public class CodeManager {
 
         if (data.getKitInventory() != null) {
             for (ItemStack item : data.getKitInventory()) {
-                if (item != null) {
-                    player.getInventory().addItem(item.clone());
-                }
+                if (item != null) player.getInventory().addItem(item.clone());
             }
         }
 
