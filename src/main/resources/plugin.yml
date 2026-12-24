@@ -6,4 +6,4 @@ depend: [Vault]
 commands:
   code:
     description: Система промокодов
-    usage: /code <код|add|setinv|remove|create|edit>
+    usage: /code <код|add|setinv|remove|create|edit|reload>
