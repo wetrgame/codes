@@ -17,7 +17,7 @@ public class CodeCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (args.length == 0) {
-            sender.sendMessage("§e用法: /code <код>");
+            sender.sendMessage("§eИспользование: /code <код>");
             return true;
         }
 
@@ -25,140 +25,140 @@ public class CodeCommand implements CommandExecutor {
 
         if (sub.equals("add")) {
             if (!sender.hasPermission("code.admin")) {
-                sender.sendMessage("§c无权限");
+                sender.sendMessage("§cНет прав");
                 return true;
             }
             if (args.length < 3) {
-                sender.sendMessage("§e用法: /code add <really|eco|cases> <код> ...");
+                sender.sendMessage("§eИспользование: /code add <really|eco|cases> <код> ...");
                 return true;
             }
             String type = args[1].toLowerCase();
             String code = args[2];
 
             if (!manager.exists(code)) {
-                sender.sendMessage("§c代码不存在, 请先 /code create " + code);
+                sender.sendMessage("§cКод не существует, сначала /code create " + code);
                 return true;
             }
 
             switch (type) {
                 case "really":
                     if (args.length < 4) {
-                        sender.sendMessage("§e用法: /code add really <код> <рубли>");
+                        sender.sendMessage("§eИспользование: /code add really <код> <рубли>");
                         return true;
                     }
                     manager.addReward(code, new CodeData.Reward(
                             CodeData.Reward.Type.MONEY, args[3], 1));
-                    sender.sendMessage("§a已添加卢布奖励: " + args[3]);
+                    sender.sendMessage("§aДобавлена награда в рублях: " + args[3]);
                     break;
 
                 case "eco":
                     if (args.length < 4) {
-                        sender.sendMessage("§e用法: /code add eco <код> <монеты>");
+                        sender.sendMessage("§eИспользование: /code add eco <код> <монеты>");
                         return true;
                     }
                     manager.addReward(code, new CodeData.Reward(
                             CodeData.Reward.Type.ECO, args[3], 1));
-                    sender.sendMessage("§a已添加硬币奖励: " + args[3]);
+                    sender.sendMessage("§aДобавлена награда монетами: " + args[3]);
                     break;
 
                 case "cases":
                     if (args.length < 5) {
-                        sender.sendMessage("§e用法: /code add cases <код> <название> <кол-во>");
+                        sender.sendMessage("§eИспользование: /code add cases <код> <название> <кол-во>");
                         return true;
                     }
                     manager.addReward(code, new CodeData.Reward(
                             CodeData.Reward.Type.CASE, args[3], Integer.parseInt(args[4])));
-                    sender.sendMessage("§a已添加案例奖励: " + args[3] + " x" + args[4]);
+                    sender.sendMessage("§aДобавлена награда кейсами: " + args[3] + " x" + args[4]);
                     break;
 
                 default:
-                    sender.sendMessage("§c未知类型: " + type);
+                    sender.sendMessage("§cНеизвестный тип: " + type);
             }
             return true;
         }
 
         if (sub.equals("setinv")) {
             if (!sender.hasPermission("code.admin")) {
-                sender.sendMessage("§c无权限");
+                sender.sendMessage("§cНет прав");
                 return true;
             }
             if (!(sender instanceof Player)) {
-                sender.sendMessage("§c只有玩家可以执行此命令");
+                sender.sendMessage("§cТолько игрок может выполнить эту команду");
                 return true;
             }
             if (args.length < 2) {
-                sender.sendMessage("§e用法: /code setinv <код>");
+                sender.sendMessage("§eИспользование: /code setinv <код>");
                 return true;
             }
             String code = args[1];
             if (!manager.exists(code)) {
-                sender.sendMessage("§c代码不存在");
+                sender.sendMessage("§cКод не существует");
                 return true;
             }
             manager.setKit(code, (Player) sender);
-            sender.sendMessage("§a已保存当前背包为代码 " + code + " 的奖励套装");
+            sender.sendMessage("§aТекущий инвентарь сохранён как кит для кода " + code);
             return true;
         }
 
         if (sub.equals("create")) {
             if (!sender.hasPermission("code.admin")) {
-                sender.sendMessage("§c无权限");
+                sender.sendMessage("§cНет прав");
                 return true;
             }
             if (args.length < 2) {
-                sender.sendMessage("§e用法: /code create <код>");
+                sender.sendMessage("§eИспользование: /code create <код>");
                 return true;
             }
             manager.createCode(args[1]);
-            sender.sendMessage("§a已创建代码: " + args[1]);
+            sender.sendMessage("§aКод создан: " + args[1]);
             return true;
         }
 
         if (sub.equals("remove")) {
             if (!sender.hasPermission("code.admin")) {
-                sender.sendMessage("§c无权限");
+                sender.sendMessage("§cНет прав");
                 return true;
             }
             if (args.length < 2) {
-                sender.sendMessage("§e用法: /code remove <код>");
+                sender.sendMessage("§eИспользование: /code remove <код>");
                 return true;
             }
             manager.removeCode(args[1]);
-            sender.sendMessage("§a已删除代码: " + args[1]);
+            sender.sendMessage("§aКод удалён: " + args[1]);
             return true;
         }
 
         if (sub.equals("edit")) {
             if (!sender.hasPermission("code.admin")) {
-                sender.sendMessage("§c无权限");
+                sender.sendMessage("§cНет прав");
                 return true;
             }
             if (args.length < 2) {
-                sender.sendMessage("§e用法: /code edit <код>");
+                sender.sendMessage("§eИспользование: /code edit <код>");
                 return true;
             }
             CodeData data = manager.getCode(args[1]);
             if (data == null) {
-                sender.sendMessage("§c代码不存在");
+                sender.sendMessage("§cКод не существует");
                 return true;
             }
             data.setUsed(false);
             manager.save();
-            sender.sendMessage("§a已重置代码 " + args[1] + " 的使用状态");
+            sender.sendMessage("§aСтатус использования кода " + args[1] + " сброшен");
             return true;
         }
 
         if (!(sender instanceof Player)) {
-            sender.sendMessage("§c只有玩家可以兑换代码");
+            sender.sendMessage("§cТолько игрок может активировать код");
             return true;
         }
         Player player = (Player) sender;
         String code = args[0];
 
         if (manager.redeem(code, player)) {
-            player.sendMessage("§a兑换成功!");
+            player.sendMessage("§aКод успешно активирован!");
         } else {
-            player.sendMessage("§c代码无效或已被使用");
+            player.sendMessage("§cНеверный код или он уже использован");
         }
         return true;
     }
