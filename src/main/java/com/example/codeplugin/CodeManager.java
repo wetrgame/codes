@@ -82,6 +82,7 @@ public class CodeManager {
 
     public CodeData getCode(String code) { return codes.get(code.toLowerCase()); }
     public boolean exists(String code) { return codes.containsKey(code.toLowerCase()); }
+    public Map<String, CodeData> getAllCodes() { return codes; }
 
     public void createCode(String code) {
         codes.put(code.toLowerCase(), new CodeData(code));
