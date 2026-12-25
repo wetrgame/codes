@@ -5,6 +5,8 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.Map;
+
 public class CodeCommand implements CommandExecutor {
     private final CodePlugin plugin;
     private final CodeManager manager;
@@ -24,6 +26,48 @@ public class CodeCommand implements CommandExecutor {
         }
 
         String sub = args[0].toLowerCase();
+
+        // /code list — список всех кодов
+        if (sub.equals("list")) {
+            if (!sender.hasPermission("code.admin")) {
+                sender.sendMessage("§cНет прав");
+                return true;
+            }
+            Map<String, CodeData> codes = manager.getAllCodes();
+            if (codes.isEmpty()) {
+                sender.sendMessage("§eНа сервере нет ни одного кода");
+                return true;
+            }
+            sender.sendMessage("§6=== Список кодов (" + codes.size() + ") ===");
+            for (CodeData data : codes.values()) {
+                String owner = data.getOwner() == null ? "общий" : data.getOwner();
+                StringBuilder rewards = new StringBuilder();
+                for (CodeData.Reward r : data.getRewards()) {
+                    if (rewards.length() > 0) rewards.append("§7, ");
+                    switch (r.type) {
+                        case MONEY:
+                            rewards.append("§aруб:").append(r.value);
+                            break;
+                        case ECO:
+                            rewards.append("§eмонет:").append(r.value);
+                            break;
+                        case CASE:
+                            rewards.append("§bкейс:").append(r.value).append("x").append(r.amount);
+                            break;
+                        case DONATE:
+                            rewards.append("§dдонат:").append(r.value);
+                            break;
+                    }
+                }
+                if (rewards.length() == 0) rewards.append("§7нет наград");
+
+                sender.sendMessage("§e" + data.getCode()
+                        + " §7| владелец: §f" + owner
+                        + " §7| использовали: §f" + data.getUsedBy().size()
+                        + " §7| награды: " + rewards);
+            }
+            return true;
+        }
 
         if (sub.equals("add")) {
             if (!sender.hasPermission("code.admin")) { sender.sendMessage("§cНет прав"); return true; }
