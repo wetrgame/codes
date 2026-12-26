@@ -8,6 +8,7 @@ public class CodePlugin extends JavaPlugin {
     private Economy economy;
     private CodeManager codeManager;
     private CodeEditMenu editMenu;
+    private CodeAdminMenu adminMenu;
 
     @Override
     public void onEnable() {
@@ -19,7 +20,8 @@ public class CodePlugin extends JavaPlugin {
 
         codeManager = new CodeManager(this);
         editMenu = new CodeEditMenu(this, codeManager);
-        getCommand("code").setExecutor(new CodeCommand(this, codeManager, editMenu));
+        adminMenu = new CodeAdminMenu(this, codeManager, editMenu);
+        getCommand("code").setExecutor(new CodeCommand(this, codeManager, editMenu, adminMenu));
         getLogger().info("CodePlugin включён");
     }
 
