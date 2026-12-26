@@ -11,28 +11,31 @@ public class CodeCommand implements CommandExecutor {
     private final CodePlugin plugin;
     private final CodeManager manager;
     private final CodeEditMenu editMenu;
+    private final CodeAdminMenu adminMenu;
 
-    public CodeCommand(CodePlugin plugin, CodeManager manager, CodeEditMenu editMenu) {
+    public CodeCommand(CodePlugin plugin, CodeManager manager, CodeEditMenu editMenu, CodeAdminMenu adminMenu) {
         this.plugin = plugin;
         this.manager = manager;
         this.editMenu = editMenu;
+        this.adminMenu = adminMenu;
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
+        // /code — открыть админ-меню (для админа) или показать подсказку (для игрока)
         if (args.length == 0) {
+            if (sender instanceof Player && sender.hasPermission("code.admin")) {
+                adminMenu.open((Player) sender, 0);
+                return true;
+            }
             sender.sendMessage("§eИспользование: /code <код>");
             return true;
         }
 
         String sub = args[0].toLowerCase();
 
-        // /code list — список всех кодов
         if (sub.equals("list")) {
-            if (!sender.hasPermission("code.admin")) {
-                sender.sendMessage("§cНет прав");
-                return true;
-            }
+            if (!sender.hasPermission("code.admin")) { sender.sendMessage("§cНет прав"); return true; }
             Map<String, CodeData> codes = manager.getAllCodes();
             if (codes.isEmpty()) {
                 sender.sendMessage("§eНа сервере нет ни одного кода");
@@ -45,22 +48,13 @@ public class CodeCommand implements CommandExecutor {
                 for (CodeData.Reward r : data.getRewards()) {
                     if (rewards.length() > 0) rewards.append("§7, ");
                     switch (r.type) {
-                        case MONEY:
-                            rewards.append("§aруб:").append(r.value);
-                            break;
-                        case ECO:
-                            rewards.append("§eмонет:").append(r.value);
-                            break;
-                        case CASE:
-                            rewards.append("§bкейс:").append(r.value).append("x").append(r.amount);
-                            break;
-                        case DONATE:
-                            rewards.append("§dдонат:").append(r.value);
-                            break;
+                        case MONEY: rewards.append("§aруб:").append(r.value); break;
+                        case ECO: rewards.append("§eмонет:").append(r.value); break;
+                        case CASE: rewards.append("§bкейс:").append(r.value).append("x").append(r.amount); break;
+                        case DONATE: rewards.append("§dдонат:").append(r.value); break;
                     }
                 }
                 if (rewards.length() == 0) rewards.append("§7нет наград");
-
                 sender.sendMessage("§e" + data.getCode()
                         + " §7| владелец: §f" + owner
                         + " §7| использовали: §f" + data.getUsedBy().size()
@@ -74,7 +68,6 @@ public class CodeCommand implements CommandExecutor {
             if (args.length < 3) { sender.sendMessage("§eИспользование: /code add <really|eco|cases|donate> <код> ..."); return true; }
             String type = args[1].toLowerCase();
             String code = args[2];
-
             if (!manager.exists(code)) { sender.sendMessage("§cКод не существует, сначала /code create " + code); return true; }
 
             switch (type) {
